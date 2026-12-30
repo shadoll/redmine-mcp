@@ -1,0 +1,28 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+values*.local.yaml
+
+# Tool settings of one workstation
+.claude/
+.vscode/
+.idea/
+.DS_Store
+
+# Local notes and security work: not for the public repository
+.local/
+*.bundle
+
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv

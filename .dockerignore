@@ -1,0 +1,7 @@
+# Only the files that the image needs go into the build context.
+*
+!pyproject.toml
+!uv.lock
+!server.py
+!app/
+**/__pycache__

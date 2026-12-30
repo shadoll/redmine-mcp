@@ -1,0 +1,11 @@
+[project]
+name = "redmine-mcp"
+version = "0.1.0"
+description = "MCP server for the Redmine REST API"
+requires-python = ">=3.14"
+dependencies = [
+    "certifi>=2026.10.19",
+    "httpx>=0.28.1,<1",
+    # mcp 2.x renamed FastMCP; the code uses the 1.x API.
+    "mcp>=1.30.0,<2",
+]
