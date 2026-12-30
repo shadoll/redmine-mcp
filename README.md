@@ -60,6 +60,8 @@ Known limits:
 | `MCP_ALLOW_NO_AUTH` | no | `false` | `true` permits HTTP without a token. Use it only when a proxy does the login. |
 | `REDMINE_ALLOW_HTTP` | no | `false` | `true` permits a `REDMINE_URL` without TLS. |
 | `REDMINE_MCP_READ_ONLY` | no | `false` | `true` blocks all writes. |
+| `MCP_RATE_LIMIT` | no | `120` | Maximum tool calls in one minute. `0` = no limit. |
+| `MCP_REPEAT_LIMIT` | no | `5` | Maximum identical calls (same tool and arguments) in one minute. `0` = no limit. |
 | `MCP_ALLOWED_HOSTS` | no | empty | Extra allowed `Host` header values, comma-separated. Needed behind a reverse proxy or an ingress. |
 
 The server does not read `.env` itself. Give the variables through the client configuration, `uv run --env-file .env`, compose, or a Kubernetes Secret.

@@ -15,6 +15,7 @@
 | TLS to Redmine | `REDMINE_URL` must use `https://`, unless `REDMINE_ALLOW_HTTP=true`. |
 | API key | The user tools return a fixed list of fields, without `api_key`. Error texts have no URL and no header. A key with characters that are not permitted stops the start. |
 | Read-only mode | `REDMINE_MCP_READ_ONLY=true` blocks every request that is not a `GET`. |
+| Loop protection | At most 120 tool calls and 5 identical calls in one minute, for all clients of one process. Change with `MCP_RATE_LIMIT` and `MCP_REPEAT_LIMIT`. |
 | Path input | A `project_id` can hold only letters, digits, `_` and `-`. |
 | Private notes | The permission is checked before a private text is written. |
 | Comments of other users | `own_only=true` refuses a change. It is off by default. |
@@ -26,7 +27,7 @@
 
 - No per-user identity: all changes show the owner of the key.
 - No confirm step for writes. Use the approval function of the client, or read-only mode.
-- No rate limit and no size limit on results.
+- No size limit on results. No own limit for requests to Redmine; a limit of the Redmine instance appears as `HTTP 429`.
 - The server has no TLS. A reverse proxy or an ingress must give TLS.
 - In proxy-login mode, limit network access to the Service, for example with a NetworkPolicy.
 

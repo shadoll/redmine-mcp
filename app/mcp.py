@@ -1,6 +1,19 @@
 from mcp.server.fastmcp import FastMCP
+from . import config
+from .limit import CallLimiter
 
-mcp = FastMCP(
+
+class LimitedMCP(FastMCP):
+    """FastMCP with loop protection for all tool calls."""
+
+    limiter = CallLimiter(config.RATE_LIMIT, config.REPEAT_LIMIT)
+
+    async def call_tool(self, name, arguments):
+        self.limiter.check(name, arguments)
+        return await super().call_tool(name, arguments)
+
+
+mcp = LimitedMCP(
     "redmine",
     instructions=(
         "You are connected to a Redmine project management server. "

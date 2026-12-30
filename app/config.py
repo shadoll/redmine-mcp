@@ -14,6 +14,16 @@ ALLOW_HTTP = _flag("REDMINE_ALLOW_HTTP")
 ALLOW_NO_AUTH = _flag("MCP_ALLOW_NO_AUTH")
 
 
+def _number(name: str, default: int) -> int:
+    value = os.environ.get(name, "").strip()
+    return int(value) if value.isdecimal() else default
+
+
+# Loop protection, per minute. 0 = no limit.
+RATE_LIMIT = _number("MCP_RATE_LIMIT", 120)
+REPEAT_LIMIT = _number("MCP_REPEAT_LIMIT", 5)
+
+
 def _stop(message: str) -> None:
     print(f"ERROR: {message}", file=sys.stderr)
     raise SystemExit(1)

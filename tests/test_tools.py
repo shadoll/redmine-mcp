@@ -14,6 +14,7 @@ from mcp.server.fastmcp.exceptions import ToolError  # noqa: E402
 
 from app import mcp  # noqa: E402
 from app import config  # noqa: E402
+from app.limit import CallLimiter  # noqa: E402
 from app.entities import comments, issues, members, search, users  # noqa: E402
 
 _Client = httpx.Client
@@ -283,6 +284,48 @@ class SecurityTests(Base):
             for header, status in ((None, 401), ("Bearer x", 401), ("Bearer t0ken", 200)):
                 response = test.get("/", headers={"Authorization": header} if header else {})
                 self.assertEqual(response.status_code, status)
+
+
+class LimitTests(unittest.TestCase):
+    def limiter(self, total, repeat):
+        self.now = 0.0
+        return CallLimiter(total, repeat, clock=lambda: self.now)
+
+    def test_identical_calls(self):
+        limiter = self.limiter(100, 2)
+        for _ in range(2):
+            limiter.check("get_issue", {"issue_id": 5})
+        with self.assertRaisesRegex(ToolError, "Loop protection"):
+            limiter.check("get_issue", {"issue_id": 5})
+        limiter.check("get_issue", {"issue_id": 6})
+        self.now = 60.0
+        limiter.check("get_issue", {"issue_id": 5})
+
+    def test_total_calls(self):
+        limiter = self.limiter(2, 0)
+        limiter.check("a", {})
+        limiter.check("b", {})
+        with self.assertRaisesRegex(ToolError, "Rate limit"):
+            limiter.check("c", {})
+        self.assertEqual(len(limiter.calls), 2)
+
+    def test_off(self):
+        limiter = self.limiter(0, 0)
+        for _ in range(500):
+            limiter.check("a", {})
+
+    def test_protocol_call_is_limited(self):
+        from mcp import types
+
+        async def call():
+            handler = mcp._mcp_server.request_handlers[types.CallToolRequest]
+            request = types.CallToolRequest(method="tools/call", params=types.CallToolRequestParams(
+                name="update_issue_progress", arguments={"issue_id": 1, "done_ratio": 200}))
+            return (await handler(request)).root
+
+        with mock.patch.object(type(mcp), "limiter", CallLimiter(10, 1)):
+            self.assertFalse(asyncio.run(call()).isError)
+            self.assertIn("Loop protection", asyncio.run(call()).content[0].text)
 
 
 class RegistrationTests(unittest.TestCase):

@@ -6,6 +6,7 @@ All tools return text. "JSON" in this document means JSON text made by `json.dum
 Common behaviour for all tools:
 
 - Errors: a failed request gives a tool error with the HTTP status and the Redmine `errors` list, without the URL (`app/client.py`). The tools that write an issue or a journal add a hint (`app/errors.py`).
+- Loop protection: a call above the limit gives a tool error and no request to Redmine (see [04-security.md](04-security.md)).
 - Read-only mode: with `REDMINE_MCP_READ_ONLY=true`, each write tool gives a tool error.
 - Checked writes: Redmine answers `204` and drops a value that the user cannot set. `update_issue`, `update_issue_status`, `update_issue_progress`, `assign_issue` and `unassign_issue` read the issue after the write and compare each value (`app/redmine.py`). A difference gives a tool error that names the fields. The comment text of the same request is possibly stored. If the read fails, the result text says that the value was not checked.
 - Paging: Redmine pages lists with `offset` and `limit` (default 25, maximum 100; Redmine `application_controller.rb` `api_offset_and_limit`). Only `list_issues`, `list_users` and `search` expose `offset` and `limit`.

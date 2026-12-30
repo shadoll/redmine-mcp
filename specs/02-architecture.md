@@ -11,6 +11,7 @@
 | Configuration | `app/config.py` | Reads the Redmine variables and the switches. `validate()` stops the process if a value is missing or not safe. |
 | HTTP client | `app/client.py` | `_get`, `_put`, `_post`, `_delete`. One `httpx.Client` per call, 15 s timeout. Read-only mode and safe error texts. |
 | Authentication | `app/auth.py` | ASGI middleware that compares the `Authorization: Bearer` header with a static token. |
+| Loop protection | `app/limit.py` | Limits the tool calls per minute (`app/mcp.py`). |
 | Shared logic | `app/redmine.py`, `app/errors.py` | Checked writes, permission check, clear errors. |
 | Tools | `app/entities/*.py` | 26 tools in 7 modules. See [03-tools.md](03-tools.md). |
 | Container | `container/Containerfile` | Image based on `python:3.14-slim`, HTTP transport on port 8000. |
@@ -43,6 +44,8 @@
 | `MCP_ALLOW_NO_AUTH` | no | `false` | `app/config.py` |
 | `REDMINE_ALLOW_HTTP` | no | `false` | `app/config.py` |
 | `REDMINE_MCP_READ_ONLY` | no | `false` | `app/config.py` |
+| `MCP_RATE_LIMIT` | no | `120` | `app/config.py` |
+| `MCP_REPEAT_LIMIT` | no | `5` | `app/config.py` |
 
 `.env.example` holds two names only: `REDMINE_URL` and `REDMINE_API_KEY`.
 
